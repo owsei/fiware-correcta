@@ -39,22 +39,23 @@ services:
     # depends_on:
     #   - postgis
     ports:
-      - "5051:5051"
       - "5055:5055"
       - "5056:5056"
       - "5057:5057"
-      - "5080:5080" 
+    env_file:
+      - path: .env
+        required: false
     environment:
       CYGNUS_SERVICE_PORT: 5055
       CYGNUS_POSTGRESQL_SERVICE_PORT: 5055
       # PostgreSQL config
       CYGNUS_SKIP_CONF_GENERATION: 'true'
       CYGNUS_LOG_LEVEL: INFO
-      CYGNUS_POSTGRESQL_HOST: timescale
-      CYGNUS_POSTGRESQL_PORT: 5432
-      CYGNUS_POSTGRESQL_DATABASE: pamplona
-      CYGNUS_POSTGRESQL_USER: admin
-      CYGNUS_POSTGRESQL_PASS: admin
+      CYGNUS_POSTGRESQL_HOST: ${CYGNUS_POSTGRESQL_HOST:-timescale}
+      CYGNUS_POSTGRESQL_PORT: ${CYGNUS_POSTGRESQL_PORT:-5432}
+      CYGNUS_POSTGRESQL_DATABASE: ${CYGNUS_POSTGRESQL_DATABASE:-pamplona}
+      CYGNUS_POSTGRESQL_USER: ${CYGNUS_POSTGRESQL_USER:-fiware}
+      CYGNUS_POSTGRESQL_PASS: ${CYGNUS_POSTGRESQL_PASS:-changeme}
       CYGNUS_POSTGRESQL_SERVICE: timescale
       CYGNUS_POSTGRESQL_DATA_MODEL: dm-by-entity-type #dm-by-entity-type-database #dm-by-entity-type-database #dm-by-entity-type-database
       CYGNUS_POSTGRESQL_ATTR_PERSISTENCE: column
@@ -68,7 +69,9 @@ services:
       # CYGNUS_MYSQL_ATTR_PERSISTENCE: column
       # CYGNUS_MYSQL_SERVICE_PORT : 5050
     volumes:
+      # agent.conf se genera con: python cygnus/render-agent-conf.py (lee .env)
       - ./cygnus/agent.conf:/opt/apache-flume/conf/agent.conf:ro
+      - ./cygnus/name_mappings.conf:/opt/apache-flume/conf/name_mappings.conf:ro
 
     networks:
       - fiware-net
@@ -77,8 +80,8 @@ services:
     image: dpage/pgadmin4:latest
     container_name: pgadmin
     environment:
-      PGADMIN_DEFAULT_EMAIL: admin@admin.com
-      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-changeme}
     ports:
       - "8088:80"
     # depends_on:
@@ -122,6 +125,20 @@ services:
     build:
       context: .
       dockerfile: dockerfile_fastapi
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fiware}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRES_DB: ${POSTGRES_DB:-pamplona}
+      MONGO_URI: ${MONGO_URI:-mongodb://mongo:27017/}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka:9092}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:89}
+      MCP_TOKEN_URL: ${MCP_TOKEN_URL:-https://api.mcp.es/token}
+      MCP_URL: ${MCP_URL:-https://api.mcp.es/TUC/GTFS_RT/gtfs-realtime-vehicle}
+      MCP_CLIENT_ID: ${MCP_CLIENT_ID:-changeme}
+      MCP_CLIENT_SECRET: ${MCP_CLIENT_SECRET:-changeme}
     # depends_on:
     #   - postgis
     ports:
@@ -149,9 +166,9 @@ services:
     container_name: timescale
     hostname: timescale
     environment:
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: admin
-      POSTGRES_DB: fiware
+      POSTGRES_USER: ${POSTGRES_USER:-fiware}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRES_DB: ${POSTGRES_DB:-pamplona}
       PGDATA: /home/postgres/pgdata
     ports:
       - "5432:5432"
@@ -163,27 +180,7 @@ services:
     networks:
       -  fiware-net
 
-    image: confluentinc/cp-kafka-connect:7.6.0
-    container_name: kafka-connect
-    hostname: kafka-connect
-    depends_on:
-      - kafka
-    ports:
-      - "8083:8083"
-    environment:
-      CONNECT_BOOTSTRAP_SERVERS: kafka:9092
-      CONNECT_REST_PORT: 8083
-      CONNECT_GROUP_ID: connect-cluster
-      CONNECT_CONFIG_STORAGE_TOPIC: connect-configs
-      CONNECT_OFFSET_STORAGE_TOPIC: connect-offsets
-      CONNECT_STATUS_STORAGE_TOPIC: connect-status
-      CONNECT_KEY_CONVERTER: org.apache.kafka.connect.json.JsonConverter
-      CONNECT_VALUE_CONVERTER: org.apache.kafka.connect.json.JsonConverter
-      CONNECT_KEY_CONVERTER_SCHEMAS_ENABLE: "false"
-      CONNECT_VALUE_CONVERTER_SCHEMAS_ENABLE: "false"
-      CONNECT_PLUGIN_PATH: /usr/share/java
-    networks:
-      - fiware-net
+  
   
 volumes:
   mongo_data:

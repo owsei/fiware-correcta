@@ -1,1 +1,13 @@
 /postgis
+.env
+pgadmin_data/
+keycloak-data/
+etcd_data/
+kafka-data/
+jenkins_home/
+superset/
+authentik/data/
+authentik/certs/
+authentik/custom-templates/
+authentikw/
+*.local

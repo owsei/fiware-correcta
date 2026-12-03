@@ -1,4 +1,5 @@
 import uvicorn
+import os
 from typing import Union, Optional
 from fastapi import FastAPI, Request
 from fastapi import HTTPException
@@ -16,39 +17,40 @@ import json
 
 from sqlalchemy import create_engine
 
-MONGO_URI = "mongodb://localhost:27017"
-MONGO_DB = "mi_base"
+MONGO_URI = os.getenv("MONGO_URI", "mongodb://mongo:27017/")
+MONGO_DB = os.getenv("MONGO_DB", "orion")
 
 app = FastAPI()
 
-# Lista de orígenes permitidos
-origins = [
-    "http://localhost:5173",
-    "http://locahost"  # Vite dev server
-    # Puedes agregar más orígenes si los necesitas
-]
+# Orígenes permitidos via env (coma-separados). Nada de "*" en prod.
+def _parse_origins(raw: str) -> list[str]:
+    return [o.strip() for o in raw.split(",") if o.strip()]
+
+origins = _parse_origins(os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:89"))
 
 producer = Producer({
-    "bootstrap.servers": "kafka:9092"
+    "bootstrap.servers": os.getenv("KAFKA_BOOTSTRAP_SERVERS", "kafka:9092")
 })
 
 consumer = Consumer({
-    'bootstrap.servers': 'localhost:9092',
+    'bootstrap.servers': os.getenv("KAFKA_BOOTSTRAP_SERVERS", "kafka:9092"),
     'group.id': 'postgres-consumer',
     'auto.offset.reset': 'earliest'
 })
 
 
 engine = create_engine(
-    "postgresql://admin:admin@timescale:5432/pamplona"
+    f"postgresql://{os.getenv('POSTGRES_USER', 'fiware')}:{os.getenv('POSTGRES_PASSWORD', 'changeme')}"
+    f"@{os.getenv('POSTGRES_HOST', 'timescale')}:{os.getenv('POSTGRES_PORT', '5432')}"
+    f"/{os.getenv('POSTGRES_DB', 'pamplona')}"
 )
 
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Permite todas las URLs
+    allow_origins=origins,
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 

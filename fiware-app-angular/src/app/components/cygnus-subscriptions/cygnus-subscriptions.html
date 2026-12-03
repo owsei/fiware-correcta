@@ -1,0 +1,20 @@
+<h2>Cygnus - Suscripciones</h2>
+
+<div>
+  <label>Orion base URL:</label>
+  <input [(ngModel)]="orionBase" style="width:100%" />
+</div>
+
+<hr />
+<section>
+  <h3>Crear suscripción (JSON)</h3>
+  <label>JSON suscripción:</label>
+  <textarea [(ngModel)]="subscriptionPayload" rows="10" style="width:100%"></textarea>
+  <button class="btn btn-primary mt-2" (click)="createSubscription()">Guardar (Crear suscripción)</button>
+</section>
+
+<hr />
+<section>
+  <h3>Resultado</h3>
+  <pre>{{result}}</pre>
+</section>

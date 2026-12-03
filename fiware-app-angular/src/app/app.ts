@@ -1,12 +1,27 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, signal, OnInit } from '@angular/core';
+import { RouterOutlet, RouterLink } from '@angular/router';
+import { NgClass } from '@angular/common';
+import { ButtonModule } from 'primeng/button';
+import { FiwareService } from './services/fiware.service';
+import {environment} from './../environments/environment';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, RouterLink, ButtonModule],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
-export class App {
-  protected readonly title = signal('fiware-app-angular');
+export class App implements OnInit {
+
+  constructor(private fiware: FiwareService) {}
+
+  ngOnInit(): void {
+   
+  }
+
+
+
+
+
+
 }

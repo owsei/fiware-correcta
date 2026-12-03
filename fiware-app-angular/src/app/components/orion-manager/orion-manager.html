@@ -1,0 +1,46 @@
+<h2>Orion NGSI - Operaciones</h2>
+<span style="margin-left:1rem" [ngClass]="orionStatus==='ok' ? 'badge bg-success' : orionStatus==='down' ? 'badge bg-danger' : 'badge bg-secondary'">Orion: {{orionStatus}}</span>
+<div style="margin-bottom:0.5rem">
+  <button class="btn btn-primary me-2" (click)="fetchVersion()">Ver versión Orion</button>
+  <small [hidden]="!orionVersion">Versión: {{orionVersion}}</small>
+</div>
+
+
+<div>
+  <label>Orion base URL:</label>
+  <input [(ngModel)]="orionBase" style="width:100%" />
+</div>
+
+<hr />
+<section>
+  <h3>Crear entidad</h3>
+  <label>JSON entidad:</label>
+  <textarea [(ngModel)]="payload" rows="8" style="width:100%"></textarea>
+  <button class="btn btn-primary mt-2" (click)="createEntity()">Guardar (Crear)</button>
+</section>
+
+<hr />
+<section>
+  <h3>Obtener / Actualizar / Eliminar</h3>
+  <label>Entity id:</label>
+  <input [(ngModel)]="entityId" style="width:100%" />
+  <div class="btn-group mt-2" role="group">
+    <button class="btn btn-primary" (click)="getEntity()">Obtener</button>
+    <button class="btn btn-primary" (click)="updateEntity()">Guardar (Actualizar attrs)</button>
+    <button class="btn btn-primary" (click)="deleteEntity()">Eliminar</button>
+  </div>
+</section>
+
+<hr />
+<section>
+  <h3>Consultar entidades</h3>
+  <label>Entity type (opcional):</label>
+  <input [(ngModel)]="entityType" style="width:100%" />
+  <button class="btn btn-primary mt-2" (click)="queryEntities()">Consultar</button>
+</section>
+
+<hr />
+<section>
+  <h3>Resultado</h3>
+  <pre>{{result}}</pre>
+</section>

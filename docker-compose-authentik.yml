@@ -18,13 +18,16 @@ services:
     hostname: authentik
     container_name: authentik
     command: server
+    env_file:
+      - path: .env
+        required: false
     environment:
       AUTHENTIK_POSTGRESQL__HOST: timescale
-      AUTHENTIK_POSTGRESQL__NAME: pamplona
-      AUTHENTIK_POSTGRESQL__PASSWORD: admin
-      AUTHENTIK_POSTGRESQL__USER: admin
+      AUTHENTIK_POSTGRESQL__NAME: ${POSTGRES_DB:-pamplona}
+      AUTHENTIK_POSTGRESQL__PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      AUTHENTIK_POSTGRESQL__USER: ${POSTGRES_USER:-fiware}
       AUTHENTIK_POSTGRESQL__DEFAULT_SCHEMA: autentik
-      AUTHENTIK_SECRET_KEY: mHBltNpc++gK92n7NEQLQw==
+      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:-changeme}
     image: authentik/server:2026.5.0-rc2
     ports:
     - "9001:9000"
@@ -42,12 +45,15 @@ services:
     command: worker
     hostname: authentik-worker
     container_name: authentik-worker
+    env_file:
+      - path: .env
+        required: false
     environment:
       AUTHENTIK_POSTGRESQL__HOST: timescale
-      AUTHENTIK_POSTGRESQL__NAME: pamplona
-      AUTHENTIK_POSTGRESQL__PASSWORD: admin
-      AUTHENTIK_POSTGRESQL__USER: admin
-      AUTHENTIK_SECRET_KEY: mHBltNpc++gK92n7NEQLQw==
+      AUTHENTIK_POSTGRESQL__NAME: ${POSTGRES_DB:-pamplona}
+      AUTHENTIK_POSTGRESQL__PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      AUTHENTIK_POSTGRESQL__USER: ${POSTGRES_USER:-fiware}
+      AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:-changeme}
     image: authentik/server:2026.5.0-rc2
     restart: unless-stopped
     shm_size: 512mb

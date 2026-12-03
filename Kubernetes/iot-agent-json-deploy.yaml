@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: iot-agent-json
+  labels:
+    app: iot-agent-json
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: iot-agent-json
+  template:
+    metadata:
+      labels:
+        app: iot-agent-json
+    spec:
+      containers:
+        - name: iot-agent-json
+          image: fiware/iotagent-json
+          env:
+            - name: IOTA_CB_HOST
+              value: orion
+            - name: IOTA_CB_PORT
+              value: "1026"
+            - name: IOTA_NORTH_PORT
+              value: "4041"
+            - name: IOTA_REGISTRY_TYPE
+              value: mongo
+            - name: IOTA_LOG_LEVEL
+              value: DEBUG
+            - name: IOTA_CB_NGSI_VERSION
+              value: v2
+            - name: IOTA_MONGO_HOST
+              value: mongo
+            - name: IOTA_MONGO_PORT
+              value: "27017"
+            - name: IOTA_MONGO_DB
+              value: orion
+            - name: IOTA_HTTP_PORT
+              value: "7896"
+            - name: IOTA_PROVIDER_URL
+              value: http://iot-agent-json:4041
+            - name: IOTA_DEFAULT_RESOURCE
+              value: /iot/json
+          ports:
+            - containerPort: 4041
+            - containerPort: 7896
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: iot-agent-json
+  labels:
+    app: iot-agent-json
+spec:
+  selector:
+    app: iot-agent-json
+  ports:
+    - name: northbound
+      port: 4041
+      targetPort: 4041
+    - name: southbound
+      port: 7896
+      targetPort: 7896
+  type: ClusterIP

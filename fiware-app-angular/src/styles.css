@@ -2,11 +2,14 @@
 @import "tailwindcss";
 
 html{
-    font-family: 'Inter', sans-serif;
-    margin: 0px;
+    font-family: 'Montserrat';
 }
 
 body  {
-  background-color: #f0f0f0;
-  border: 5px;
+  background-color: #e8e8e8;
+  color: #000000;
+  margin: 5px;
+  padding: 3px;
 }
+
+

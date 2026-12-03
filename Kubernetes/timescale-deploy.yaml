@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: timescale-data-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: timescale
+  labels:
+    app: timescale
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: timescale
+  template:
+    metadata:
+      labels:
+        app: timescale
+    spec:
+      securityContext:
+        runAsUser: 0
+        runAsGroup: 0
+      containers:
+        - name: timescale
+          image: timescale/timescaledb-ha:pg16-ts2.17-all
+          env:
+            - name: POSTGRES_USER
+              value: admin
+            - name: POSTGRES_PASSWORD
+              value: admin
+            - name: POSTGRES_DB
+              value: fiware
+            - name: PGDATA
+              value: /home/postgres/pgdata
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            - name: timescale-data
+              mountPath: /home/postgres/pgdata
+      volumes:
+        - name: timescale-data
+          persistentVolumeClaim:
+            claimName: timescale-data-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: timescale
+  labels:
+    app: timescale
+spec:
+  selector:
+    app: timescale
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+  type: ClusterIP
